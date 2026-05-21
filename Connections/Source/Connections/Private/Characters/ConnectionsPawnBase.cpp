@@ -17,11 +17,17 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 	SpringArmComponent->SetupAttachment(RootComponent);
 	SpringArmComponent->TargetArmLength = 300.f; // Adjust as needed
 	SpringArmComponent->bUsePawnControlRotation = true; // Rotate the arm based on the controller
+	SpringArmComponent->bEnableCameraLag = true; // Enable camera lag for smoother movement
 
 	CameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	CameraComponent->SetupAttachment(SpringArmComponent);
 
 	GetCharacterMovement()->bOrientRotationToMovement = true; // Rotate character to moving direction
+	GetCharacterMovement()->RotationRate = FRotator(0.f, 720.f, 0.f); // Adjust rotation speed as needed
+
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = true;
+	bUseControllerRotationRoll = false;
 
 	AutoPossessPlayer = EAutoReceiveInput::Player0; // Automatically possess this pawn with the first player controller
 
@@ -45,7 +51,7 @@ void AConnectionsPawnBase::PerformUniqueAbility()
 {
 	if (GEngine)
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Performing unique ability from %s!"), *GetName()));
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Performing unique ability from %s!"), *GetName()));
 	}
 }
 

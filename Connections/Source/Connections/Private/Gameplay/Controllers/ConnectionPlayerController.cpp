@@ -25,6 +25,23 @@ void AConnectionPlayerController::BeginPlay()
 	{
 		Subsystem->AddMappingContext(MainMappingContext, 0);
 	}
+
+	AutoReceiveInput = EAutoReceiveInput::Player0; // Ensure this controller receives input from the first player
+
+	CurrentControlledPawn = Cast<AConnectionsPawnBase>(GetPawn());
+
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Current pawn is not of type AConnectionsPawnBase on %s."), *GetName());
+		return;
+	}
+
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(
+			TEXT("Controller possessed %s successfully."), *CurrentControlledPawn->GetName()));
+	}
+
 }
 
 void AConnectionPlayerController::SetupInputComponent()
@@ -73,27 +90,92 @@ void AConnectionPlayerController::SetupInputComponent()
 
 void AConnectionPlayerController::Move(const FInputActionValue& Value)
 {
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
+
+	const FVector2D MovementVector = Value.Get<FVector2D>();
+
+	// Find out which way is forward
+	const FRotator Rotation = GetControlRotation();
+	const FRotator YawRotation(0, Rotation.Yaw, 0);
+
+	// Get forward and right vector
+	FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+	FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+
+	CurrentControlledPawn->AddMovementInput(ForwardDirection,MovementVector.Y);
+	CurrentControlledPawn->AddMovementInput(RightDirection, MovementVector.X);
+
 }
 
 void AConnectionPlayerController::Look(const FInputActionValue& Value)
 {
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
+
+	const FVector2D LookVector = Value.Get<FVector2D>();
+
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Blue, FString::Printf(TEXT("Look input %s!"), *LookVector.ToString()));
+	}
+
+	CurrentControlledPawn->AddControllerPitchInput(LookVector.Y);
+	CurrentControlledPawn->AddControllerYawInput(LookVector.X);
+
 }
 
 void AConnectionPlayerController::JumpStart(const FInputActionValue& Value)
 {
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
+
+	if (Value.Get<bool>())
+	{
+		CurrentControlledPawn->Jump();
+	}
+	else
+	{
+		CurrentControlledPawn->StopJumping();
+	}
 }
 
 void AConnectionPlayerController::Interact(const FInputActionValue& Value)
 {
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
 }
 
 void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Value)
 {
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
 }
 
 void AConnectionPlayerController::UniqueAbility(const FInputActionValue& Value)
 {
-	if (CurrentControlledPawn && Value.Get<bool>())
+	if (!CurrentControlledPawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
+		return;
+	}
+
+	if (Value.Get<bool>())
 	{
 		CurrentControlledPawn->PerformUniqueAbility();
 	}
