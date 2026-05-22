@@ -142,10 +142,12 @@ void AConnectionPlayerController::JumpStart(const FInputActionValue& Value)
 	if (Value.Get<bool>())
 	{
 		CurrentControlledPawn->Jump();
+		CurrentControlledPawn->SetIsJumping(true);
 	}
 	else
 	{
 		CurrentControlledPawn->StopJumping();
+		CurrentControlledPawn->SetIsJumping(false);
 	}
 }
 

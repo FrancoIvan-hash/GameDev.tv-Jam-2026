@@ -33,6 +33,7 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 
 }
 
+
 // Called when the game starts or when spawned
 void AConnectionsPawnBase::BeginPlay()
 {
@@ -53,5 +54,15 @@ void AConnectionsPawnBase::PerformUniqueAbility()
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Performing unique ability from %s!"), *GetName()));
 	}
+}
+
+void AConnectionsPawnBase::SetIsFalling(bool bNewIsFalling)
+{
+	bIsFalling = bNewIsFalling;
+}
+
+void AConnectionsPawnBase::SetIsJumping(bool bNewIsJumping)
+{
+	bIsJumping = bNewIsJumping;
 }
 

@@ -22,19 +22,43 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Connection")
 	virtual void PerformUniqueAbility();
 
+	// Movement-related members
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Movement)
+	float MoveSpeed{ 600.0f };
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Movement)
+	float WalkSpeed{ 300.0f };
+
+	// GETTERS AND SETTERS
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	inline bool IsFalling() const { return bIsFalling; }
+
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	inline bool IsJumping() const { return bIsJumping; }
+
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	void SetIsFalling(bool bNewIsFalling);
+
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	void SetIsJumping(bool bNewIsJumping);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	// Components
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<class UCameraComponent> CameraComponent;
+	TObjectPtr<class UCameraComponent> CameraComponent{ nullptr };
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<class USpringArmComponent> SpringArmComponent;
+	TObjectPtr<class USpringArmComponent> SpringArmComponent{ nullptr };
 
 private:
+	UPROPERTY(VisibleAnywhere, Category = Movement)
+	bool bIsFalling{ false };
 
+	UPROPERTY(VisibleAnywhere, Category = Movement)
+	bool bIsJumping{ false };
 	
 
 };
