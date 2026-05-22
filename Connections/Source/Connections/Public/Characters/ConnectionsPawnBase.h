@@ -26,8 +26,8 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Movement)
 	float MoveSpeed{ 600.0f };
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Movement)
-	float WalkSpeed{ 300.0f };
+	//UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Movement)
+	//float WalkSpeed{ 300.0f };
 
 	// GETTERS AND SETTERS
 	UFUNCTION(BlueprintCallable, Category = Movement)

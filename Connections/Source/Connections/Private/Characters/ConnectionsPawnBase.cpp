@@ -24,6 +24,7 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 
 	GetCharacterMovement()->bOrientRotationToMovement = true; // Rotate character to moving direction
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 720.f, 0.f); // Adjust rotation speed as needed
+	GetCharacterMovement()->MaxWalkSpeed = MoveSpeed; // Set the default movement speed
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = true;
