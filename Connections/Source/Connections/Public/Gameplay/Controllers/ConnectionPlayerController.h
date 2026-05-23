@@ -54,7 +54,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = Connection)
 	TObjectPtr<class AConnectionsPawnBase> CurrentControlledPawn;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Connection)
+	// CHANGE TO VisibleAnywhere after DEBUGGING
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Connection)
 	TObjectPtr<class AConnectionsPawnBase> TargetConnectionPawn;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Connection)
