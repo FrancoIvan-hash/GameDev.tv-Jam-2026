@@ -162,6 +162,35 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
 		return;
 	}
+
+	// Check target connection pawn
+	// If valid, switch to it
+	// unpossess current pawn
+	// possess target pawn
+	// set current pawn to target pawn
+	// unload/destroy old pawn if necessary
+
+	if (!TargetConnectionPawn)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Switch connection input received but TargetConnectionPawn is null on %s."), *GetName());
+		return;
+	}
+
+	UnPossess();
+	Possess(TargetConnectionPawn);
+	AConnectionsPawnBase* TempCurrentPawn = CurrentControlledPawn;
+	CurrentControlledPawn = TargetConnectionPawn;
+	TargetConnectionPawn = nullptr; // Clear target after switching
+	TargetConnectionPawn = TempCurrentPawn;
+	TempCurrentPawn = nullptr; // Clear old pawn reference
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Switched connection to %s."), 
+			*CurrentControlledPawn->GetName()));
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Target connection is now %s."), 
+			TargetConnectionPawn ? *TargetConnectionPawn->GetName() : TEXT("null")));
+	}
+
 }
 
 void AConnectionPlayerController::UniqueAbility(const FInputActionValue& Value)
