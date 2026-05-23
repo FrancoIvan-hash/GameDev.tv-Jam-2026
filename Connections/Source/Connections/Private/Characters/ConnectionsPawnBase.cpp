@@ -67,3 +67,8 @@ void AConnectionsPawnBase::SetIsJumping(bool bNewIsJumping)
 	bIsJumping = bNewIsJumping;
 }
 
+void AConnectionsPawnBase::SetCanJump(bool bNewCanJump)
+{
+	bCanJump = bNewCanJump;
+}
+

@@ -42,6 +42,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Movement)
 	void SetIsJumping(bool bNewIsJumping);
 
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	void SetCanJump(bool bNewCanJump);
+
+	UFUNCTION(BlueprintCallable, Category = Movement)
+	inline bool CanPawnJump() const { return bCanJump; }
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -59,6 +65,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = Movement)
 	bool bIsJumping{ false };
+
+	UPROPERTY(EditAnywhere, Category = Movement)
+	bool bCanJump{ false };
 	
 
 };
