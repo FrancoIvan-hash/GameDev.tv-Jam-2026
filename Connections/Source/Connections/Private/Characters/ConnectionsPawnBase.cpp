@@ -27,7 +27,7 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 	GetCharacterMovement()->MaxWalkSpeed = MoveSpeed; // Set the default movement speed
 
 	bUseControllerRotationPitch = false;
-	bUseControllerRotationYaw = true;
+	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
 
 	AutoPossessPlayer = EAutoReceiveInput::Player0; // Automatically possess this pawn with the first player controller
