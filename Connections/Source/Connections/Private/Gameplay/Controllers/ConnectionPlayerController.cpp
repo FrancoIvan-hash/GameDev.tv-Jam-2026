@@ -121,11 +121,6 @@ void AConnectionPlayerController::Look(const FInputActionValue& Value)
 
 	const FVector2D LookVector = Value.Get<FVector2D>();
 
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Blue, FString::Printf(TEXT("Look input %s!"), *LookVector.ToString()));
-	}
-
 	CurrentControlledPawn->AddControllerPitchInput(LookVector.Y);
 	CurrentControlledPawn->AddControllerYawInput(LookVector.X);
 
