@@ -2,6 +2,12 @@
 
 
 #include "Characters/Creatures/ConnectionPawnSabertooth.h"
+#include "Components/CapsuleComponent.h"
+
+AConnectionPawnSabertooth::AConnectionPawnSabertooth()
+{
+	GetCapsuleComponent()->InitCapsuleSize(88.f, 80.0f);
+}
 
 void AConnectionPawnSabertooth::BeginPlay()
 {

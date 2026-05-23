@@ -15,6 +15,8 @@ class CONNECTIONS_API AConnectionPawnSabertooth : public AConnectionsPawnBase
 	GENERATED_BODY()
 	
 public:
+	AConnectionPawnSabertooth();
+
 	virtual void BeginPlay() override;
 
 	virtual void PerformUniqueAbility() override;
