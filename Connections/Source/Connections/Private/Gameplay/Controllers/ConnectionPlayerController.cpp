@@ -45,6 +45,9 @@ void AConnectionPlayerController::BeginPlay()
 			TEXT("Controller possessed %s successfully."), *CurrentControlledPawn->GetName()));
 	}
 
+	// Add first possessed pawn to available connections list
+	AvailableConnections.AddUnique(CurrentControlledPawn);
+
 }
 
 void AConnectionPlayerController::SetupInputComponent()
@@ -181,19 +184,17 @@ void AConnectionPlayerController::Interact(const FInputActionValue& Value)
 		2.f								// debug draw duration
 	);
 
-	if (bHitSuccessful)
+	if (!bHitSuccessful && GEngine)
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Blue, FString::Printf(TEXT("Hit actor: %s"), *HitResult.GetActor()->GetName()));
-		}
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("No interactable hit."));
 	}
-	else
+
+	// check if it's a valid connections pawn
+	AConnectionsPawnBase* HitPawn = Cast<AConnectionsPawnBase>(HitResult.GetActor());
+	
+	if (HitPawn && HitPawn != CurrentControlledPawn)
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("No interactable hit."));
-		}
+		AvailableConnections.AddUnique(HitPawn);
 	}
 
 }
@@ -213,11 +214,14 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 	// set current pawn to target pawn
 	// unload/destroy old pawn if necessary
 
-	if (!TargetConnectionPawn)
+	if (AvailableConnections.Num() <= 1 && GEngine)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Switch connection input received but TargetConnectionPawn is null on %s."), *GetName());
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("No available connections to switch to."));
 		return;
 	}
+
+	// Find a way to determine which available connection to switch to (for now just switch to the first one in the list that isn't the current pawn)
+	TargetConnectionPawn = AvailableConnections[1];
 
 	// Unpossess current possessed pawn
 	UnPossess();
@@ -237,7 +241,6 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Target connection is now %s."), 
 			TargetConnectionPawn ? *TargetConnectionPawn->GetName() : TEXT("null")));
 	}
-
 }
 
 void AConnectionPlayerController::UniqueAbility(const FInputActionValue& Value)
