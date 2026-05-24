@@ -70,4 +70,7 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = Interaction)
 	float InteractTraceRadius{ 200.0f };
+
+	// Index to keep track of next available connection pawn to switch to
+	int32 ConnectionPawnIndex{ 0 };
 };
