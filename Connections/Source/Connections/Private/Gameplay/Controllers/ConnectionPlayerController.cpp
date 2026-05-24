@@ -7,6 +7,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "Characters/ConnectionsPawnBase.h"
 #include "Data/Input/InputActionsConfig.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Math/Color.h"
+#include "Camera/CameraComponent.h"
 
 
 void AConnectionPlayerController::BeginPlay()
@@ -106,7 +109,7 @@ void AConnectionPlayerController::Move(const FInputActionValue& Value)
 	FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
 	FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
-	CurrentControlledPawn->AddMovementInput(ForwardDirection,MovementVector.Y);
+	CurrentControlledPawn->AddMovementInput(ForwardDirection, MovementVector.Y);
 	CurrentControlledPawn->AddMovementInput(RightDirection, MovementVector.X);
 
 }
@@ -139,7 +142,7 @@ void AConnectionPlayerController::JumpStart(const FInputActionValue& Value)
 		CurrentControlledPawn->Jump();
 		CurrentControlledPawn->SetIsJumping(true);
 	}
-	else
+	else // not sure if this ever gets called
 	{
 		CurrentControlledPawn->StopJumping();
 		CurrentControlledPawn->SetIsJumping(false);
@@ -153,6 +156,46 @@ void AConnectionPlayerController::Interact(const FInputActionValue& Value)
 		UE_LOG(LogTemp, Error, TEXT("Move input received but CurrentControlledPawn is null on %s."), *GetName());
 		return;
 	}
+
+	// Do sphere trace single for objects of type Interact 
+	FHitResult HitResult;
+	// maybe add a public function to get camera component from pawn instead of assuming it has one?
+	InteractStartTrace = CurrentControlledPawn->GetActorLocation();
+	InteractEndTrace = InteractStartTrace + (CurrentControlledPawn->GetActorForwardVector() * 200.f); // change value to variable
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes = {UEngineTypes::ConvertToObjectType(ECollisionChannel::ECC_GameTraceChannel1)};
+	TArray<AActor*> ActorsToIgnore = { CurrentControlledPawn };
+
+	bool bHitSuccessful = UKismetSystemLibrary::SphereTraceSingleForObjects(
+		this,							// world context
+		InteractStartTrace,				// start
+		InteractEndTrace,				// end
+		InteractTraceRadius,			// radius
+		ObjectTypes,					// array of object types to trace for
+		false,							// trace complex
+		ActorsToIgnore,					// actors to ignore
+		EDrawDebugTrace::ForDuration,	// debug draw type
+		HitResult,						// out hit result
+		true,							// ignore self
+		FLinearColor::Red,				// trace color
+		FLinearColor::Green,			// hit color	
+		2.f								// debug draw duration
+	);
+
+	if (bHitSuccessful)
+	{
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Blue, FString::Printf(TEXT("Hit actor: %s"), *HitResult.GetActor()->GetName()));
+		}
+	}
+	else
+	{
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("No interactable hit."));
+		}
+	}
+
 }
 
 void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Value)
@@ -176,13 +219,17 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 		return;
 	}
 
+	// Unpossess current possessed pawn
 	UnPossess();
+	// Possess target pawn
 	Possess(TargetConnectionPawn);
+	// switch current and target pawn references
 	AConnectionsPawnBase* TempCurrentPawn = CurrentControlledPawn;
 	CurrentControlledPawn = TargetConnectionPawn;
 	TargetConnectionPawn = nullptr; // Clear target after switching
 	TargetConnectionPawn = TempCurrentPawn;
 	TempCurrentPawn = nullptr; // Clear old pawn reference
+
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Switched connection to %s."), 

@@ -60,5 +60,14 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Connection)
 	TArray<TObjectPtr<class AConnectionsPawnBase>> AvailableConnections;
+
+private:
+	// interaction -related members
+	FVector InteractStartTrace{ 0.0f, 0.0f, 0.0f };
+
+	UPROPERTY(EditDefaultsOnly, Category = Interaction)
+	FVector InteractEndTrace{ 0.0f, 0.0f, 0.0f };
 	
+	UPROPERTY(EditDefaultsOnly, Category = Interaction)
+	float InteractTraceRadius{ 200.0f };
 };
