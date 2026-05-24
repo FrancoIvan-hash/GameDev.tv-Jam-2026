@@ -5,6 +5,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/CapsuleComponent.h"
 
 // Sets default values
 AConnectionsPawnBase::AConnectionsPawnBase()
@@ -29,6 +30,9 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
+
+	// Block interact channel response (ECC_GameTraceChannel1)
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECollisionResponse::ECR_Block);
 
 	AutoPossessPlayer = EAutoReceiveInput::Player0; // Automatically possess this pawn with the first player controller
 
