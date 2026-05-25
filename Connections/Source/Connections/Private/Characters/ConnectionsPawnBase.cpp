@@ -34,6 +34,8 @@ AConnectionsPawnBase::AConnectionsPawnBase()
 	// Block interact channel response (ECC_GameTraceChannel1)
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECollisionResponse::ECR_Block);
 	GetCapsuleComponent()->SetCollisionObjectType(ECC_GameTraceChannel1);
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	GetCapsuleComponent()->SetGenerateOverlapEvents(true);
 
 	AutoPossessPlayer = EAutoReceiveInput::Player0; // Automatically possess this pawn with the first player controller
 
