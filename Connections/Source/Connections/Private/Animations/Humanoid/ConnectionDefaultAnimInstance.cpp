@@ -32,7 +32,7 @@ void UConnectionDefaultAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 
 	GroundSpeed = UKismetMathLibrary::VSizeXY(CharacterMovementComponent->Velocity);
-	bIsFalling = OwningPawn->IsFalling();
-	bIsJumping = OwningPawn->IsJumping();
+	bIsFalling = OwningPawn->GetCharacterMovement()->IsFalling();
+	//bIsJumping = OwningPawn->IsJumping();
 
 }
