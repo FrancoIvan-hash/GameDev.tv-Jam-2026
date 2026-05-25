@@ -194,7 +194,7 @@ void AConnectionPlayerController::Interact(const FInputActionValue& Value)
 	// check if it's a valid connections pawn
 	AConnectionsPawnBase* HitPawn = Cast<AConnectionsPawnBase>(HitResult.GetActor());
 	
-	if (HitPawn && HitPawn != CurrentControlledPawn)
+	if (HitPawn && HitPawn != CurrentControlledPawn && !AvailableConnections.Contains(HitPawn))
 	{
 		AvailableConnections.AddUnique(HitPawn);
 		++ConnectionPawnIndex;
