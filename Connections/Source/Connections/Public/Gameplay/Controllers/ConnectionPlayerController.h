@@ -73,4 +73,7 @@ private:
 
 	// Index to keep track of next available connection pawn to switch to
 	int32 ConnectionPawnIndex{ 0 };
+
+	// Helper functions
+	void CheckConnectionPawnIndex();
 };

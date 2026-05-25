@@ -47,6 +47,7 @@ void AConnectionPlayerController::BeginPlay()
 
 	// Add first possessed pawn to available connections list
 	AvailableConnections.AddUnique(CurrentControlledPawn);
+	CheckConnectionPawnIndex();
 
 }
 
@@ -93,6 +94,7 @@ void AConnectionPlayerController::SetupInputComponent()
 	}
 
 }
+
 
 void AConnectionPlayerController::Move(const FInputActionValue& Value)
 {
@@ -195,6 +197,7 @@ void AConnectionPlayerController::Interact(const FInputActionValue& Value)
 	if (HitPawn && HitPawn != CurrentControlledPawn)
 	{
 		AvailableConnections.AddUnique(HitPawn);
+		++ConnectionPawnIndex;
 	}
 
 }
@@ -221,7 +224,9 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 	}
 
 	// Find a way to determine which available connection to switch to (for now just switch to the first one in the list that isn't the current pawn)
-	TargetConnectionPawn = AvailableConnections[1];
+	CheckConnectionPawnIndex();
+	TargetConnectionPawn = AvailableConnections[ConnectionPawnIndex];
+	++ConnectionPawnIndex;
 
 	// Unpossess current possessed pawn
 	UnPossess();
@@ -242,6 +247,26 @@ void AConnectionPlayerController::SwitchConnection(const FInputActionValue& Valu
 			TargetConnectionPawn ? *TargetConnectionPawn->GetName() : TEXT("null")));
 	}
 }
+
+void AConnectionPlayerController::CheckConnectionPawnIndex()
+{
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Index after incrememt = %d"), ConnectionPawnIndex));
+	}
+	
+	if (ConnectionPawnIndex > AvailableConnections.Num() - 1)
+	{
+		ConnectionPawnIndex = 0;
+	}
+
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Emerald, FString::Printf(TEXT("Index after safety check = %d"), ConnectionPawnIndex));
+	}
+
+};
+	
 
 void AConnectionPlayerController::UniqueAbility(const FInputActionValue& Value)
 {
