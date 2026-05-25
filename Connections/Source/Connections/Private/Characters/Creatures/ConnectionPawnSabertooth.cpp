@@ -3,10 +3,13 @@
 
 #include "Characters/Creatures/ConnectionPawnSabertooth.h"
 #include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 AConnectionPawnSabertooth::AConnectionPawnSabertooth()
 {
 	GetCapsuleComponent()->InitCapsuleSize(88.f, 80.0f);
+	MoveSpeed = 750.f;
+	GetCharacterMovement()->MaxWalkSpeed = MoveSpeed;
 }
 
 void AConnectionPawnSabertooth::BeginPlay()
